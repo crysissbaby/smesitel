@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Операция «Смеситель за пол-ляма»</title>
+<style>
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+  html, body {
+    height: 100%;
+    height: 100dvh;
+    background: #1a202c;
+    color: #fff;
+    overflow: hidden;
+    touch-action: manipulation;
+  }
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .game-wrapper {
+    width: 100%;
+    max-width: 520px;
+    height: 100%;
+    height: 100dvh;
+    background: #2d3748;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  @media (min-width: 540px) {
+    .game-wrapper {
+      height: 94dvh;
+      max-height: 860px;
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+      border: 2px solid #4a5568;
+    }
+  }
+  .header {
+    background: #1a202c;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #4a5568;
+    flex-shrink: 0;
+  }
+  .title {
+    font-size: 16px;
+    font-weight: 700;
+    color: #f6e05e;
+  }
+  .btn-small {
+    background: #4a5568;
+    color: #fff;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .btn-small:active { background: #718096; }
+  .progress-bar-container {
+    padding: 10px 16px;
+    background: #232a36;
+    flex-shrink: 0;
+  }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 5px;
+    color: #cbd5e0;
+    font-weight: 600;
+  }
+  .progress-track {
+    width: 100%;
+    height: 14px;
+    background: #1a202c;
+    border-radius: 7px;
+    overflow: hidden;
+    border: 1px solid #4a5568;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ecc94b, #48bb78);
+    transition: width 0.08s linear;
+  }
+  .scene-container {
+    position: relative;
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    background: #e2e8f0;
+    overflow: hidden;
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .status-banner {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 8px 14px;
+    border-radius: 16px;
+    font-weight: 700;
+    font-size: 14px;
+    background: rgba(26, 32, 44, 0.88);
+    color: #fff;
+    pointer-events: none;
+    text-align: center;
+    max-width: 92%;
+    line-height: 1.25;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    z-index: 5;
+  }
+  .status-danger {
+    background: rgba(229, 62, 62, 0.96);
+    animation: pulse 0.4s infinite alternate;
+  }
+  .status-warn {
+    background: rgba(221, 107, 32, 0.95);
+  }
+  @keyframes pulse {
+    from { transform: translateX(-50%) scale(1); }
+    to { transform: translateX(-50%) scale(1.04); }
+  }
+  .action-panel {
+    padding: 14px 14px calc(14px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #1a202c;
+    border-top: 1px solid #4a5568;
+    flex-shrink: 0;
+  }
+  .action-btn {
+    width: 100%;
+    padding: 16px;
+    font-size: 17px;
+    font-weight: 700;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: transform 0.08s, background 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .action-btn:active { transform: scale(0.98); }
+  .btn-work {
+    background: #3182ce;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(49, 130, 206, 0.45);
+  }
+  .btn-work.working {
+    background: #2b6cb0;
+    box-shadow: inset 0 3px 8px rgba(0,0,0,0.35);
+  }
+  .btn-hide {
+    background: #ed8936;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(237, 137, 54, 0.45);
+  }
+  .btn-hide.active {
+    background: #38a169;
+    box-shadow: 0 4px 14px rgba(56, 161, 105, 0.5);
+  }
+  .hint {
+    text-align: center;
+    font-size: 11px;
+    color: #a0aec0;
+    margin-top: -2px;
+  }
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(26, 32, 44, 0.94);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+    z-index: 10;
+  }
+  .overlay.hidden { display: none; }
+  .overlay h2 { font-size: 24px; margin-bottom: 12px; color: #f6e05e; }
+  .overlay p { font-size: 15px; color: #e2e8f0; max-width: 360px; margin-bottom: 24px; line-height: 1.5; }
+  .btn-start {
+    width: 100%;
+    max-width: 280px;
+    padding: 16px 24px;
+    font-size: 18px;
+    font-weight: 700;
+    background: #48bb78;
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(72, 187, 120, 0.45);
+  }
+  .btn-start:active { background: #38a169; transform: scale(0.98); }
+</style>
+</head>
+<body>
+
+<div class="game-wrapper">
+  <div class="header">
+    <div class="title">🔧 Смеситель за 500 000 ₽</div>
+    <button class="btn-small" id="soundToggle">🔊 Звук: ВКЛ</button>
+  </div>
+
+  <div class="progress-bar-container">
+    <div class="progress-label">
+      <span>Прогресс откручивания</span>
+      <span id="percentText">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <div class="scene-container">
+    <div class="status-banner" id="statusBanner">Откручивай смеситель!</div>
+
+    <!-- Вертикальная композиция сцены 450x560 -->
+    <svg viewBox="0 0 450 560" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="tiles" width="50" height="35" patternUnits="userSpaceOnUse">
+          <rect width="50" height="35" fill="#edf2f7" stroke="#cbd5e0" stroke-width="1.5"/>
+        </pattern>
+        <linearGradient id="goldFaucet" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fefcbf"/>
+          <stop offset="45%" stop-color="#ecc94b"/>
+          <stop offset="100%" stop-color="#b7791f"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Кафельная стена -->
+      <rect width="450" height="450" fill="url(#tiles)"/>
+      <!-- Пол -->
+      <rect y="450" width="450" height="110" fill="#a0aec0"/>
+      <line x1="0" y1="450" x2="450" y2="450" stroke="#718096" stroke-width="3"/>
+
+      <!-- Зеркало над раковиной (справа вверху) -->
+      <rect x="200" y="95" width="135" height="145" rx="12" fill="#bee3f8" stroke="#718096" stroke-width="5"/>
+      <line x1="220" y1="120" x2="255" y2="155" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.65"/>
+      <line x1="230" y1="145" x2="248" y2="163" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+
+      <!-- Раковина и тумба -->
+      <rect x="195" y="335" width="145" height="115" rx="4" fill="#4a5568" stroke="#2d3748" stroke-width="2"/>
+      <path d="M 185 315 L 350 315 L 336 338 L 198 338 Z" fill="#ffffff" stroke="#a0aec0" stroke-width="2"/>
+
+      <!-- Дорогой золотой смеситель за пол-ляма -->
+      <g id="faucetGroup" transform="translate(268, 315)">
+        <rect x="-10" y="-26" width="20" height="26" rx="3" fill="url(#goldFaucet)" stroke="#975a16" stroke-width="1.5"/>
+        <path d="M 0 -23 C 0 -58, -36 -58, -36 -31" fill="none" stroke="url(#goldFaucet)" stroke-width="9" stroke-linecap="round"/>
+        <path d="M 0 -23 C 0 -58, -36 -58, -36 -31" fill="none" stroke="#975a16" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+        <circle cx="-18" cy="-48" r="3" fill="#ffffff" opacity="0.9"/>
+        <circle cx="5" cy="-14" r="2.5" fill="#ffffff" opacity="0.8"/>
+      </g>
+
+      <!-- Дверной проём слева -->
+      <g id="doorArea" transform="translate(18, 120)">
+        <!-- Тёмный коридор за дверью -->
+        <rect x="0" y="0" width="120" height="330" fill="#1a202c"/>
+        <!-- Начальник -->
+        <g id="bossChar" opacity="0" transform="translate(60, 175)">
+          <rect x="-30" y="25" width="60" height="130" rx="10" fill="#2d3748"/>
+          <polygon points="-10,25 10,25 0,68" fill="#ffffff"/>
+          <polygon points="-4,25 4,25 6,78 0,88 -6,78" fill="#e53e3e"/>
+          <circle cx="0" cy="-6" r="23" fill="#fbd38d"/>
+          <line x1="-13" y1="-13" x2="-4" y2="-9" stroke="#1a202c" stroke-width="3" stroke-linecap="round"/>
+          <line x1="13" y1="-13" x2="4" y2="-9" stroke="#1a202c" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="-7" cy="-4" r="2.5" fill="#1a202c"/>
+          <circle cx="7" cy="-4" r="2.5" fill="#1a202c"/>
+          <path d="M -11 8 Q 0 3 11 8" fill="none" stroke="#4a5568" stroke-width="4" stroke-linecap="round"/>
+          <path d="M -23 -6 Q -25 -20 -15 -22" fill="none" stroke="#4a5568" stroke-width="5" stroke-linecap="round"/>
+          <path d="M 23 -6 Q 25 -20 15 -22" fill="none" stroke="#4a5568" stroke-width="5" stroke-linecap="round"/>
+        </g>
+
+        <!-- Полотно двери -->
+        <g id="doorLeaf">
+          <rect x="0" y="0" width="120" height="330" fill="#b7791f" stroke="#744210" stroke-width="4"/>
+          <rect x="15" y="22" width="90" height="115" fill="none" stroke="#975a16" stroke-width="3"/>
+          <rect x="15" y="165" width="90" height="135" fill="none" stroke="#975a16" stroke-width="3"/>
+          <circle cx="104" cy="165" r="7" fill="#ecc94b" stroke="#744210" stroke-width="2"/>
+        </g>
+        <!-- Косяк -->
+        <rect x="-5" y="-5" width="130" height="335" fill="none" stroke="#744210" stroke-width="7"/>
+      </g>
+
+      <!-- Главный герой: Семёнов -->
+      <g id="semenov" transform="translate(178, 295)">
+        <!-- Ноги (джинсы) -->
+        <rect x="-19" y="70" width="15" height="80" rx="5" fill="#2b6cb0"/>
+        <rect x="4" y="70" width="15" height="80" rx="5" fill="#2b6cb0"/>
+        <!-- Кроссовки -->
+        <rect x="-21" y="143" width="19" height="11" rx="4" fill="#1a202c"/>
+        <rect x="4" y="143" width="19" height="11" rx="4" fill="#1a202c"/>
+
+        <!-- Серая футболка -->
+        <path d="M -27 0 L 27 0 L 33 28 L 21 30 L 21 75 L -21 75 L -21 30 L -33 28 Z" fill="#a0aec0" stroke="#718096" stroke-width="1.5"/>
+        <!-- Аккуратная надпись Агата❤️ внутри футболки -->
+        <text x="0" y="36" font-size="9" font-weight="700" fill="#2d3748" text-anchor="middle" letter-spacing="0.2">Агата<tspan fill="#e53e3e">❤️</tspan></text>
+
+        <!-- Голова и короткая стрижка -->
+        <circle cx="0" cy="-22" r="20" fill="#fbd38d"/>
+        <path d="M -20 -24 C -20 -42, 20 -42, 20 -24 C 20 -31, 12 -35, 0 -35 C -12 -35, -20 -31, -20 -24 Z" fill="#2d3748"/>
+        <rect x="-20" y="-28" width="3" height="8" rx="1.5" fill="#2d3748"/>
+        <rect x="17" y="-28" width="3" height="8" rx="1.5" fill="#2d3748"/>
+        <!-- Глаза -->
+        <circle cx="7" cy="-23" r="2.3" fill="#1a202c"/>
+        <circle cx="-4" cy="-23" r="2.3" fill="#1a202c"/>
+        <!-- Рот -->
+        <line x1="-2" y1="-12" x2="6" y2="-12" stroke="#744210" stroke-width="2" stroke-linecap="round"/>
+
+        <!-- Правая рука с гаечным ключом -->
+        <g id="wrenchArm" transform="translate(19, 16)">
+          <rect x="0" y="-5" width="32" height="10" rx="5" fill="#fbd38d"/>
+          <g transform="translate(30, 0)">
+            <rect x="0" y="-3" width="26" height="6" rx="2" fill="#718096"/>
+            <circle cx="28" cy="0" r="7" fill="#718096"/>
+            <rect x="26" y="-3" width="9" height="6" fill="#edf2f7"/>
+          </g>
+        </g>
+      </g>
+
+      <!-- Ванна справа (укрытие в вертикальном кадре) -->
+      <g id="bathtub" transform="translate(310, 325)">
+        <path d="M 0 18 L 135 18 L 125 112 C 120 126, 15 126, 10 112 Z" fill="#ffffff" stroke="#cbd5e0" stroke-width="3"/>
+        <rect x="-4" y="10" width="143" height="13" rx="6" fill="#edf2f7" stroke="#a0aec0" stroke-width="2"/>
+        <path d="M 18 121 L 12 135" stroke="#718096" stroke-width="5" stroke-linecap="round"/>
+        <path d="M 117 121 L 123 135" stroke="#718096" stroke-width="5" stroke-linecap="round"/>
+      </g>
+    </svg>
+
+    <!-- Стартовый / финальный экран -->
+    <div class="overlay" id="overlay">
+      <h2 id="overlayTitle">Операция «Смеситель»</h2>
+      <p id="overlayText">Открути элитный смеситель за 500 000 ₽. Как только услышишь шаги или увидишь, что дверь открывается — сразу прячься в ванну!</p>
+      <button class="btn-start" id="startBtn">Начать дело</button>
+    </div>
+  </div>
+
+  <div class="action-panel">
+    <button class="action-btn btn-work" id="workBtn">🔧 Удерживай: Откручивать</button>
+    <button class="action-btn btn-hide" id="hideBtn">🛁 Спрятаться в ванну</button>
+    <div class="hint">На ПК также работают клавиши «Пробел» и «Shift»</div>
+  </div>
+</div>
+
+<script>
+  class SoundFX {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+    }
+    init() {
+      if (!this.ctx) {
+        this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+    }
+    playTone(freq, type, duration, vol = 0.15, slideFreq = null) {
+      if (!this.enabled) return;
+      this.init();
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+      if (slideFreq) {
+        osc.frequency.exponentialRampToValueAtTime(slideFreq, this.ctx.currentTime + duration);
+      }
+      gain.gain.setValueAtTime(vol, this.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start();
+      osc.stop(this.ctx.currentTime + duration);
+    }
+    wrench() {
+      this.playTone(420 + Math.random() * 140, 'triangle', 0.09, 0.12, 260);
+    }
+    footstep() {
+      this.playTone(110, 'sine', 0.14, 0.25, 55);
+    }
+    doorCreak() {
+      this.playTone(280, 'sawtooth', 0.35, 0.08, 190);
+    }
+    hideWhoosh() {
+      this.playTone(300, 'sine', 0.18, 0.15, 140);
+    }
+    caught() {
+      this.playTone(180, 'sawtooth', 0.6, 0.25, 65);
+      setTimeout(() => this.playTone(130, 'sawtooth', 0.6, 0.25, 50), 150);
+    }
+    win() {
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((n, i) => {
+        setTimeout(() => this.playTone(n, 'triangle', 0.25, 0.18), i * 110);
+      });
+    }
+  }
+
+  const sfx = new SoundFX();
+
+  let state = 'idle';
+  let progress = 0;
+  let isWorking = false;
+  let isHidden = false;
+  let bossPhase = 'away';
+  let phaseTimer = 0;
+  let stepSoundTimer = 0;
+  let wrenchSoundTimer = 0;
+  let lastTime = 0;
+
+  const progressFill = document.getElementById('progressFill');
+  const percentText = document.getElementById('percentText');
+  const statusBanner = document.getElementById('statusBanner');
+  const overlay = document.getElementById('overlay');
+  const overlayTitle = document.getElementById('overlayTitle');
+  const overlayText = document.getElementById('overlayText');
+  const startBtn = document.getElementById('startBtn');
+  const workBtn = document.getElementById('workBtn');
+  const hideBtn = document.getElementById('hideBtn');
+  const soundToggle = document.getElementById('soundToggle');
+
+  const semenov = document.getElementById('semenov');
+  const wrenchArm = document.getElementById('wrenchArm');
+  const faucetGroup = document.getElementById('faucetGroup');
+  const doorLeaf = document.getElementById('doorLeaf');
+  const bossChar = document.getElementById('bossChar');
+
+  soundToggle.addEventListener('click', () => {
+    sfx.enabled = !sfx.enabled;
+    soundToggle.textContent = sfx.enabled ? '🔊 Звук: ВКЛ' : '🔇 Звук: ВЫКЛ';
+  });
+
+  function startGame() {
+    sfx.init();
+    state = 'playing';
+    progress = 0;
+    isWorking = false;
+    isHidden = false;
+    bossPhase = 'away';
+    phaseTimer = 2.5 + Math.random() * 2.5;
+    stepSoundTimer = 0;
+    wrenchSoundTimer = 0;
+
+    overlay.classList.add('hidden');
+    updateVisuals(0);
+    lastTime = performance.now();
+    requestAnimationFrame(gameLoop);
+  }
+
+  startBtn.addEventListener('click', startGame);
+
+  const startWork = (e) => {
+    if (e) e.preventDefault();
+    if (state !== 'playing') return;
+    isHidden = false;
+    isWorking = true;
+    workBtn.classList.add('working');
+  };
+  const stopWork = () => {
+    isWorking = false;
+    workBtn.classList.remove('working');
+  };
+  const toggleHide = (e) => {
+    if (e) e.preventDefault();
+    if (state !== 'playing') return;
+    stopWork();
+    if (!isHidden) {
+      isHidden = true;
+      sfx.hideWhoosh();
+    } else {
+      isHidden = false;
+    }
+  };
+
+  // Pointer events для мгновенного отклика на тачскринах и мышке
+  workBtn.addEventListener('pointerdown', startWork);
+  window.addEventListener('pointerup', stopWork);
+  window.addEventListener('pointercancel', stopWork);
+  hideBtn.addEventListener('pointerdown', toggleHide);
+
+  window.addEventListener('keydown', (e) => {
+    if (state !== 'playing') return;
+    if (e.code === 'Space' || e.code === 'KeyE') {
+      e.preventDefault();
+      if (!isWorking) startWork();
+    }
+    if (e.code === 'ShiftLeft' || e.code === 'ShiftRight' || e.code === 'KeyS' || e.code === 'ArrowDown') {
+      e.preventDefault();
+      if (!isHidden) {
+        stopWork();
+        isHidden = true;
+        sfx.hideWhoosh();
+      }
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'Space' || e.code === 'KeyE') {
+      stopWork();
+    }
+  });
+
+  function endGame(won) {
+    state = won ? 'won' : 'lost';
+    stopWork();
+    overlay.classList.remove('hidden');
+    if (won) {
+      sfx.win();
+      overlayTitle.textContent = '🎉 Успех! Смеситель твой!';
+      overlayText.textContent = 'Семёнов аккуратно снял смеситель за 500 000 ₽ и незаметно ушёл. Начальник так ничего и не понял!';
+      startBtn.textContent = 'Сыграть ещё раз';
+    } else {
+      sfx.caught();
+      overlayTitle.textContent = '🚨 Попался с поличным!';
+      overlayText.textContent = 'Начальник открыл дверь и увидел Семёнова с гаечным ключом у смесителя. Премии точно не будет!';
+      startBtn.textContent = 'Попробовать снова';
+    }
+  }
+
+  function updateVisuals(timeSec) {
+    const pct = Math.min(100, Math.floor(progress));
+    progressFill.style.width = pct + '%';
+    percentText.textContent = pct + '%';
+
+    if (isHidden) {
+      semenov.setAttribute('transform', 'translate(378, 378) scale(0.8)');
+      hideBtn.classList.add('active');
+      hideBtn.textContent = '🛁 В укрытии (Нажми, чтобы выйти)';
+    } else {
+      semenov.setAttribute('transform', 'translate(178, 295)');
+      hideBtn.classList.remove('active');
+      hideBtn.textContent = '🛁 Спрятаться в ванну';
+    }
+
+    if (isWorking && !isHidden) {
+      const angle = Math.sin(timeSec * 28) * 18;
+      wrenchArm.setAttribute('transform', `translate(19, 16) rotate(${angle})`);
+    } else {
+      wrenchArm.setAttribute('transform', 'translate(19, 16) rotate(0)');
+    }
+
+    if (progress >= 100) {
+      faucetGroup.setAttribute('opacity', '0');
+    } else {
+      faucetGroup.setAttribute('opacity', '1');
+      const wobble = isWorking ? Math.sin(timeSec * 35) * (progress * 0.06) : 0;
+      faucetGroup.setAttribute('transform', `translate(268, 315) rotate(${wobble})`);
+    }
+
+    if (bossPhase === 'away') {
+      doorLeaf.setAttribute('transform', 'scale(1, 1)');
+      bossChar.setAttribute('opacity', '0');
+      statusBanner.textContent = isHidden ? 'Ты в укрытии. Начальника нет.' : 'Тихо... Откручивай смеситель!';
+      statusBanner.className = 'status-banner';
+    } else if (bossPhase === 'approaching') {
+      doorLeaf.setAttribute('transform', 'scale(1, 1)');
+      bossChar.setAttribute('opacity', '0');
+      statusBanner.textContent = '👣 Шаги начальника! Прячься!';
+      statusBanner.className = 'status-banner status-warn';
+    } else if (bossPhase === 'peeking') {
+      doorLeaf.setAttribute('transform', 'scale(0.18, 1)');
+      bossChar.setAttribute('opacity', '1');
+      statusBanner.textContent = '👀 НАЧАЛЬНИК СМОТРИТ!';
+      statusBanner.className = 'status-banner status-danger';
+    }
+  }
+
+  function gameLoop(now) {
+    if (state !== 'playing') return;
+    const dt = (now - lastTime) / 1000;
+    lastTime = now;
+    const timeSec = now / 1000;
+
+    if (isWorking && !isHidden) {
+      progress += dt * 13.5;
+      wrenchSoundTimer -= dt;
+      if (wrenchSoundTimer <= 0) {
+        sfx.wrench();
+        wrenchSoundTimer = 0.22;
+      }
+      if (progress >= 100) {
+        progress = 100;
+        updateVisuals(timeSec);
+        endGame(true);
+        return;
+      }
+    }
+
+    phaseTimer -= dt;
+    if (bossPhase === 'away') {
+      if (phaseTimer <= 0) {
+        bossPhase = 'approaching';
+        phaseTimer = 1.15 + Math.random() * 0.55;
+        stepSoundTimer = 0;
+      }
+    } else if (bossPhase === 'approaching') {
+      stepSoundTimer -= dt;
+      if (stepSoundTimer <= 0) {
+        sfx.footstep();
+        stepSoundTimer = 0.35;
+      }
+      if (phaseTimer <= 0) {
+        bossPhase = 'peeking';
+        phaseTimer = 1.6 + Math.random() * 0.8;
+        sfx.doorCreak();
+      }
+    } else if (bossPhase === 'peeking') {
+      if (!isHidden) {
+        updateVisuals(timeSec);
+        endGame(false);
+        return;
+      }
+      if (phaseTimer <= 0) {
+        bossPhase = 'away';
+        phaseTimer = 2.2 + Math.random() * 2.5;
+      }
+    }
+
+    updateVisuals(timeSec);
+    requestAnimationFrame(gameLoop);
+  }
+</script>
+</body>
+</html>
